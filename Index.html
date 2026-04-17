@@ -1,0 +1,1228 @@
+// ================================================================
+//  SENJU BOOSTER - Cloudflare Worker
+//  Complete Social Media Boosting Panel
+//  All pages: Login, Register, Dashboard, New Order, Orders,
+//  Add Funds, Services, Tickets, Link Fixer, Admin Panel
+// ================================================================
+
+const ADMIN_USER = "admin";
+const ADMIN_PASS = "admin123";
+const SITE_NAME  = "SENJU BOOSTER";
+
+// ── SERVICES DATABASE ──────────────────────────────────────────
+const SERVICES = [
+  // Facebook
+  { id:1,  cat:"Facebook", name:"Facebook Page Followers - Speed Slow",  min:100, max:10000, rate:30  },
+  { id:2,  cat:"Facebook", name:"Facebook Page Followers - Speed Normal", min:100, max:50000, rate:50  },
+  { id:3,  cat:"Facebook", name:"Facebook Page Likes - Speed Slow",       min:100, max:10000, rate:25  },
+  { id:4,  cat:"Facebook", name:"Facebook Post Likes - Instant",          min:50,  max:5000,  rate:20  },
+  { id:5,  cat:"Facebook", name:"Facebook Post Haha React - Instant",     min:50,  max:5000,  rate:20  },
+  { id:6,  cat:"Facebook", name:"Facebook Post Sad React - Instant",      min:50,  max:5000,  rate:20  },
+  { id:7,  cat:"Facebook", name:"Facebook Post Angry React - Instant",    min:50,  max:5000,  rate:20  },
+  { id:8,  cat:"Facebook", name:"Facebook Post Wow React - Instant",      min:50,  max:5000,  rate:20  },
+  { id:9,  cat:"Facebook", name:"Facebook Post Love React - Instant",     min:50,  max:5000,  rate:20  },
+  { id:10, cat:"Facebook", name:"Facebook Post Share - Speed Normal",     min:50,  max:2000,  rate:35  },
+  { id:11, cat:"Facebook", name:"Facebook Post Comments - Normal",        min:10,  max:500,   rate:60  },
+  { id:12, cat:"Facebook", name:"Facebook Video Views - Instant",         min:500, max:100000,rate:10  },
+  { id:13, cat:"Facebook", name:"Facebook Profile Followers",             min:100, max:5000,  rate:40  },
+  { id:14, cat:"Facebook", name:"Facebook App Installs",                  min:100, max:10000, rate:80  },
+  // Instagram
+  { id:15, cat:"Instagram", name:"Instagram Followers - Speed Normal",    min:100, max:50000, rate:45  },
+  { id:16, cat:"Instagram", name:"Instagram Followers - Speed Fast",      min:100, max:20000, rate:70  },
+  { id:17, cat:"Instagram", name:"Instagram Likes - Instant",             min:50,  max:10000, rate:15  },
+  { id:18, cat:"Instagram", name:"Instagram Video Views",                 min:500, max:100000,rate:8   },
+  { id:19, cat:"Instagram", name:"Instagram Story Views",                 min:100, max:10000, rate:12  },
+  { id:20, cat:"Instagram", name:"Instagram Saves",                       min:50,  max:5000,  rate:25  },
+  { id:21, cat:"Instagram", name:"Instagram Comments - Random",           min:10,  max:300,   rate:70  },
+  { id:22, cat:"Instagram", name:"Instagram Reel Views",                  min:500, max:100000,rate:10  },
+  // TikTok
+  { id:23, cat:"TikTok", name:"TikTok Followers - Speed Normal",          min:100, max:50000, rate:40  },
+  { id:24, cat:"TikTok", name:"TikTok Likes - Instant",                   min:100, max:50000, rate:12  },
+  { id:25, cat:"TikTok", name:"TikTok Views - Instant",                   min:500, max:500000,rate:5   },
+  { id:26, cat:"TikTok", name:"TikTok Shares",                            min:100, max:10000, rate:30  },
+  { id:27, cat:"TikTok", name:"TikTok Comments - Random",                 min:10,  max:500,   rate:65  },
+  { id:28, cat:"TikTok", name:"TikTok Live Views",                        min:100, max:5000,  rate:50  },
+  // YouTube
+  { id:29, cat:"YouTube", name:"YouTube Views - High Retention",          min:500, max:100000,rate:18  },
+  { id:30, cat:"YouTube", name:"YouTube Subscribers",                     min:50,  max:10000, rate:80  },
+  { id:31, cat:"YouTube", name:"YouTube Likes",                           min:50,  max:10000, rate:20  },
+  { id:32, cat:"YouTube", name:"YouTube Comments",                        min:10,  max:200,   rate:90  },
+  { id:33, cat:"YouTube", name:"YouTube Watch Hours",                     min:100, max:5000,  rate:120 },
+  // Telegram
+  { id:34, cat:"Telegram", name:"Telegram Channel Members",               min:100, max:50000, rate:35  },
+  { id:35, cat:"Telegram", name:"Telegram Post Views",                    min:500, max:100000,rate:8   },
+  { id:36, cat:"Telegram", name:"Telegram Story Reactions - Positive",    min:50,  max:5000,  rate:22  },
+  { id:37, cat:"Telegram", name:"Telegram Story Reactions - Negative",    min:50,  max:5000,  rate:22  },
+  { id:38, cat:"Telegram", name:"Telegram Story Reactions - Max",         min:50,  max:5000,  rate:25  },
+  // Twitter/X
+  { id:39, cat:"Twitter/X", name:"Twitter Followers",                     min:100, max:20000, rate:55  },
+  { id:40, cat:"Twitter/X", name:"Twitter Likes",                         min:50,  max:10000, rate:18  },
+  { id:41, cat:"Twitter/X", name:"Twitter Retweets",                      min:50,  max:5000,  rate:28  },
+  { id:42, cat:"Twitter/X", name:"Twitter Impressions",                   min:500, max:100000,rate:10  },
+  // Spotify
+  { id:43, cat:"Spotify", name:"Spotify Plays - Speed Normal",            min:500, max:100000,rate:7   },
+  { id:44, cat:"Spotify", name:"Spotify Followers",                       min:50,  max:5000,  rate:45  },
+  { id:45, cat:"Spotify", name:"Spotify Monthly Listeners",               min:100, max:10000, rate:60  },
+  // Shopee
+  { id:46, cat:"Shopee", name:"Shopee Shop Followers",                    min:50,  max:2000,  rate:50  },
+  { id:47, cat:"Shopee", name:"Shopee Product Likes",                     min:50,  max:2000,  rate:40  },
+  // GCash / Loads
+  { id:48, cat:"GCash/Loads", name:"GCash (TM) Regular 20",               min:1,   max:1,     rate:190 },
+  { id:49, cat:"GCash/Loads", name:"GCash (TM) Regular 50",               min:1,   max:1,     rate:450 },
+  { id:50, cat:"GCash/Loads", name:"GCash (TM) Regular 100",              min:1,   max:1,     rate:900 },
+  { id:51, cat:"GCash/Loads", name:"GCash (Globe) Regular 20",            min:1,   max:1,     rate:185 },
+  { id:52, cat:"GCash/Loads", name:"GCash (Globe) Regular 50",            min:1,   max:1,     rate:440 },
+  { id:53, cat:"GCash/Loads", name:"GCash GCO9",                          min:1,   max:1,     rate:100 },
+];
+
+// ── KV STORE SHIM (uses in-memory for demo; use KV binding in real deploy) ──
+let MEM = {
+  users:  { admin: { pass: ADMIN_PASS, balance: 999999, level: 0, created: Date.now() } },
+  orders: [],
+  funds:  [],
+  tickets:[],
+  oid: 1000,
+  tid: 100,
+  fid: 200,
+};
+
+function getSession(req) {
+  const cookie = req.headers.get("cookie") || "";
+  const m = cookie.match(/sess=([^;]+)/);
+  return m ? m[1] : null;
+}
+
+function setCookie(name, val, days=7) {
+  return `${name}=${val}; Path=/; Max-Age=${days*86400}; HttpOnly; SameSite=Lax`;
+}
+
+function redirect(url, extra={}) {
+  return new Response("", { status: 302, headers: { Location: url, ...extra } });
+}
+
+function isAdmin(sess) { return sess === "admin_sess"; }
+
+function getUserFromSess(sess) {
+  if (!sess) return null;
+  const u = MEM.users[sess];
+  return u ? { ...u, username: sess } : null;
+}
+
+// ── HTML SHELL ──────────────────────────────────────────────────
+function shell(title, body, user=null, activePage="") {
+  const nav = user ? `
+  <nav id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🚀</div>
+      <span>${SITE_NAME}</span>
+    </div>
+    <div class="user-card">
+      <div class="user-avatar">${(user.username||"U")[0].toUpperCase()}</div>
+      <div>
+        <div class="user-name">${user.username}</div>
+        <div class="user-bal">₱ ${(user.balance/100).toFixed(2)}</div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="/dashboard"  class="nav-item ${activePage==='dashboard' ?'active':''}">📊 Dashboard</a>
+      <a href="/order"      class="nav-item ${activePage==='order'     ?'active':''}">➕ New Order</a>
+      <a href="/orders"     class="nav-item ${activePage==='orders'    ?'active':''}">📋 My Orders</a>
+      <a href="/services"   class="nav-item ${activePage==='services'  ?'active':''}">⚡ Services</a>
+      <a href="/bulk"       class="nav-item ${activePage==='bulk'      ?'active':''}">📦 Bulk Order</a>
+      <a href="/addfunds"   class="nav-item ${activePage==='addfunds'  ?'active':''}">💳 Add Funds</a>
+      <a href="/tickets"    class="nav-item ${activePage==='tickets'   ?'active':''}">🎫 Tickets</a>
+      <a href="/linkfixer"  class="nav-item ${activePage==='linkfixer' ?'active':''}">🔗 Link Fixer</a>
+      ${user.level===0?`<a href="/admin" class="nav-item ${activePage==='admin'?'active':''}">⚙️ Admin</a>`:''}
+    </div>
+    <a href="/logout" class="logout-btn">🚪 Logout</a>
+  </nav>
+  <div class="overlay" onclick="closeSidebar()"></div>` : '';
+
+  const topbar = user ? `
+  <header class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    <span class="topbar-title">${title}</span>
+    <div class="topbar-bal">₱ ${(user.balance/100).toFixed(2)}</div>
+  </header>` : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title} — ${SITE_NAME}</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080c12;--bg2:#0e1420;--bg3:#141c2a;--bg4:#1a2438;
+  --accent:#00e5ff;--accent2:#7c3aed;--green:#00ff88;--red:#ff4466;
+  --yellow:#ffd600;--text:#e8f0fe;--muted:#6b7a99;
+  --card:rgba(20,28,42,0.9);--border:rgba(0,229,255,0.12);
+  --radius:14px;--sidebar:280px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% 0%,rgba(124,58,237,0.08) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 100%,rgba(0,229,255,0.06) 0%,transparent 60%);pointer-events:none;z-index:0}
+
+/* ── SIDEBAR ── */
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);padding:24px 16px;display:flex;flex-direction:column;gap:8px;z-index:200;transition:transform .3s cubic-bezier(.4,0,.2,1);overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 20px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.brand-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.brand span{font-family:'Syne',sans-serif;font-weight:800;font-size:15px;letter-spacing:.05em;color:var(--text)}
+.user-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.user-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:16px;flex-shrink:0}
+.user-name{font-size:13px;font-weight:600;color:var(--text)}
+.user-bal{font-size:12px;color:var(--accent);font-weight:600}
+.nav-links{display:flex;flex-direction:column;gap:4px;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:500;transition:all .2s;white-space:nowrap}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:linear-gradient(90deg,rgba(0,229,255,.15),rgba(124,58,237,.1));color:var(--accent);border-left:3px solid var(--accent)}
+.logout-btn{display:block;text-align:center;padding:10px;border-radius:10px;background:rgba(255,68,102,.1);color:var(--red);text-decoration:none;font-size:13px;font-weight:600;border:1px solid rgba(255,68,102,.2);margin-top:auto;transition:all .2s}
+.logout-btn:hover{background:rgba(255,68,102,.2)}
+
+/* ── TOPBAR ── */
+.topbar{position:fixed;top:0;left:0;right:0;height:56px;background:rgba(8,12,18,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 16px;z-index:100;display:none}
+.menu-btn{background:none;border:none;color:var(--text);font-size:22px;cursor:pointer;padding:4px 8px}
+.topbar-title{flex:1;font-family:'Syne',sans-serif;font-weight:700;font-size:15px}
+.topbar-bal{font-size:13px;font-weight:700;color:var(--accent)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:150}
+
+/* ── LAYOUT ── */
+.page{margin-left:var(--sidebar);padding:32px;min-height:100vh;position:relative;z-index:1}
+.page-title{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;margin-bottom:6px}
+.page-sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;backdrop-filter:blur(8px)}
+.card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center}
+.stat-val{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;color:var(--accent)}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+
+/* ── FORMS ── */
+.form-group{margin-bottom:16px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:500}
+input,select,textarea{width:100%;padding:12px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:var(--bg2)}
+textarea{resize:vertical;min-height:100px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;border:none;transition:all .2s;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,229,255,.25)}
+.btn-green{background:linear-gradient(135deg,#00c853,var(--green));color:#000;font-weight:700}
+.btn-green:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,255,136,.25)}
+.btn-red{background:rgba(255,68,102,.15);color:var(--red);border:1px solid rgba(255,68,102,.3)}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn-block{display:flex;width:100%}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{padding:12px 14px;text-align:left;background:var(--bg3);color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04);white-space:nowrap}
+tr:last-child td{border:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.badge-pending{background:rgba(255,214,0,.12);color:var(--yellow);border:1px solid rgba(255,214,0,.2)}
+.badge-processing{background:rgba(0,229,255,.12);color:var(--accent);border:1px solid rgba(0,229,255,.2)}
+.badge-inprogress{background:rgba(124,58,237,.15);color:#a78bfa;border:1px solid rgba(124,58,237,.25)}
+.badge-completed{background:rgba(0,255,136,.1);color:var(--green);border:1px solid rgba(0,255,136,.2)}
+.badge-cancelled{background:rgba(255,68,102,.1);color:var(--red);border:1px solid rgba(255,68,102,.2)}
+.badge-partial{background:rgba(255,165,0,.1);color:orange;border:1px solid rgba(255,165,0,.2)}
+
+/* ── AUTH PAGES ── */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-box{width:100%;max-width:420px}
+.auth-logo{text-align:center;margin-bottom:32px}
+.auth-logo h1{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.auth-logo p{color:var(--muted);font-size:14px;margin-top:6px}
+
+/* ── NOTICE ── */
+.notice{padding:14px 16px;border-radius:10px;font-size:13.5px;margin-bottom:16px;border-left:4px solid}
+.notice-warn{background:rgba(255,214,0,.08);border-color:var(--yellow);color:#ffe57f}
+.notice-info{background:rgba(0,229,255,.07);border-color:var(--accent);color:#80f0ff}
+.notice-success{background:rgba(0,255,136,.07);border-color:var(--green);color:#80ffbb}
+.notice-error{background:rgba(255,68,102,.08);border-color:var(--red);color:#ff9ab0}
+
+/* ── GRID ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+/* ── SERVICE CARDS ── */
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.svc-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all .2s}
+.svc-card:hover{border-color:var(--accent);background:rgba(0,229,255,.04)}
+.svc-name{font-size:13.5px;font-weight:600;margin-bottom:6px}
+.svc-meta{display:flex;gap:12px;font-size:12px;color:var(--muted)}
+.svc-price{color:var(--accent);font-weight:700}
+
+/* ── SOCIAL TABS ── */
+.cat-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.cat-tab{padding:7px 16px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);transition:all .2s}
+.cat-tab.active,.cat-tab:hover{background:rgba(0,229,255,.1);border-color:var(--accent);color:var(--accent)}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  .overlay.open{display:block}
+  .page{margin-left:0;padding:16px;padding-top:72px}
+  .topbar{display:flex}
+  .grid2{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr 1fr}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){
+  .grid3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+${nav}
+${topbar}
+<main class="${user ? 'page' : ''}">
+${body}
+</main>
+<script>
+function toggleSidebar(){
+  document.getElementById('sidebar')?.classList.toggle('open');
+  document.querySelector('.overlay')?.classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar')?.classList.remove('open');
+  document.querySelector('.overlay')?.classList.remove('open');
+}
+
+// Category filter on services/order pages
+function filterCat(cat){
+  document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.svc-card').forEach(c=>{
+    c.style.display = (cat==='all' || c.dataset.cat===cat) ? '' : 'none';
+  });
+}
+
+// Select service in order form
+function selectService(id,name,rate,min,max){
+  const sel = document.getElementById('svc-sel');
+  if(sel) sel.value = id;
+  const nameEl = document.getElementById('svc-name-display');
+  if(nameEl) nameEl.textContent = name;
+  const minEl = document.getElementById('qty');
+  if(minEl){ minEl.min=min; minEl.max=max; minEl.value=min; }
+  calcCharge();
+  document.querySelector('.order-form')?.scrollIntoView({behavior:'smooth'});
+}
+
+function calcCharge(){
+  const qty = parseInt(document.getElementById('qty')?.value)||0;
+  const rate = parseFloat(document.getElementById('rate-hidden')?.value)||0;
+  const charge = (qty * rate / 1000);
+  const el = document.getElementById('charge-display');
+  if(el) el.textContent = '₱ ' + charge.toFixed(2);
+}
+
+// Paste GCash/link helper
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('qty')?.addEventListener('input', calcCharge);
+
+  // Refresh service rate when dropdown changes
+  const svcSel = document.getElementById('svc-sel');
+  if(svcSel){
+    svcSel.addEventListener('change', function(){
+      const opt = this.options[this.selectedIndex];
+      const rateEl = document.getElementById('rate-hidden');
+      if(rateEl && opt.dataset.rate) rateEl.value = opt.dataset.rate;
+      const minEl = document.getElementById('qty');
+      if(minEl && opt.dataset.min){ minEl.min=opt.dataset.min; minEl.value=opt.dataset.min; }
+      calcCharge();
+    });
+  }
+});
+</script>
+</body>
+</html>`;
+}
+
+// ── PAGES ──────────────────────────────────────────────────────
+
+function pageLogin(msg="") {
+  return shell("Login", `
+<div class="auth-wrap">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <h1>🚀 ${SITE_NAME}</h1>
+      <p>Social Media Boosting Panel</p>
+    </div>
+    ${msg ? `<div class="notice notice-error">${msg}</div>` : ''}
+    <div class="card">
+      <form method="POST" action="/login">
+        <div class="form-group">
+          <label>Username</label>
+          <input name="username" placeholder="Enter username" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input name="password" type="password" placeholder="Enter password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px">Login</button>
+      </form>
+      <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--muted)">
+        No account? <a href="/register" style="color:var(--accent)">Register here</a>
+      </p>
+    </div>
+  </div>
+</div>`);
+}
+
+function pageRegister(msg="") {
+  return shell("Register", `
+<div class="auth-wrap">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <h1>🚀 ${SITE_NAME}</h1>
+      <p>Create your account</p>
+    </div>
+    ${msg ? `<div class="notice notice-error">${msg}</div>` : ''}
+    <div class="card">
+      <form method="POST" action="/register">
+        <div class="form-group">
+          <label>Username</label>
+          <input name="username" placeholder="Choose username" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input name="email" type="email" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input name="password" type="password" placeholder="At least 6 characters" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px">Create Account</button>
+      </form>
+      <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--muted)">
+        Already have an account? <a href="/login" style="color:var(--accent)">Login</a>
+      </p>
+    </div>
+  </div>
+</div>`);
+}
+
+function pageDashboard(user) {
+  const userOrders = MEM.orders.filter(o => o.user === user.username);
+  const pending    = userOrders.filter(o => o.status === "Pending").length;
+  const inprog     = userOrders.filter(o => o.status === "In progress").length;
+  const done       = userOrders.filter(o => o.status === "Completed").length;
+  const total      = userOrders.length;
+  const spent      = userOrders.reduce((a,o)=>a+o.charge,0);
+
+  const recentRows = userOrders.slice(-5).reverse().map(o=>`
+  <tr>
+    <td style="color:var(--muted)">#${o.id}</td>
+    <td>${o.service}</td>
+    <td>${o.qty.toLocaleString()}</td>
+    <td style="color:var(--accent)">₱${(o.charge/100).toFixed(2)}</td>
+    <td><span class="badge badge-${o.status.toLowerCase().replace(' ','-')}">${o.status}</span></td>
+  </tr>`).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">No orders yet</td></tr>`;
+
+  // Social platform icons
+  const socials = [
+    {name:"Facebook",icon:"f",color:"#1877f2"},
+    {name:"Instagram",icon:"📷",color:"#e1306c"},
+    {name:"TikTok",icon:"♪",color:"#69c9d0"},
+    {name:"YouTube",icon:"▶",color:"#ff0000"},
+    {name:"Telegram",icon:"✈",color:"#0088cc"},
+    {name:"Twitter/X",icon:"✗",color:"#1da1f2"},
+    {name:"Spotify",icon:"♫",color:"#1db954"},
+    {name:"Shopee",icon:"🛍",color:"#ee4d2d"},
+  ].map(s=>`
+  <a href="/order?cat=${s.name}" class="stat" style="text-decoration:none;cursor:pointer;border-color:${s.color}22">
+    <div style="font-size:24px;margin-bottom:4px">${s.icon}</div>
+    <div style="font-size:12px;color:var(--muted);font-weight:600">${s.name}</div>
+  </a>`).join('');
+
+  return shell("Dashboard", `
+<div class="page-title">Dashboard</div>
+<div class="page-sub">Welcome back, <strong>${user.username}</strong>!</div>
+
+<div class="notice notice-warn">⚠️ <strong>TRY LOW TARGET FIRST BEFORE BULK ORDER</strong> — Test small quantities first to avoid issues.</div>
+<div class="notice notice-info">📢 <strong>PLEASE READ BEFORE ORDERING</strong> — Make sure your link/profile is PUBLIC before ordering.</div>
+
+<div class="stat-grid">
+  <div class="stat"><div class="stat-val" style="color:var(--accent)">₱${(user.balance/100).toFixed(2)}</div><div class="stat-label">My Balance</div></div>
+  <div class="stat"><div class="stat-val">${total}</div><div class="stat-label">Total Orders</div></div>
+  <div class="stat"><div class="stat-val" style="color:var(--yellow)">${pending}</div><div class="stat-label">Pending</div></div>
+  <div class="stat"><div class="stat-val" style="color:#a78bfa">${inprog}</div><div class="stat-label">In Progress</div></div>
+  <div class="stat"><div class="stat-val" style="color:var(--green)">${done}</div><div class="stat-label">Completed</div></div>
+  <div class="stat"><div class="stat-val" style="color:var(--red)">₱${(spent/100).toFixed(2)}</div><div class="stat-label">Total Spent</div></div>
+</div>
+
+<div class="card" style="margin-bottom:24px">
+  <div class="card-title">⚡ Quick Order by Platform</div>
+  <div class="stat-grid">${socials}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+    <a href="/order" class="btn btn-green">➕ New Order</a>
+    <a href="/addfunds" class="btn btn-primary">💳 Add Funds</a>
+    <a href="/orders" class="btn" style="background:var(--bg3);border:1px solid var(--border)">📋 View Orders</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">📋 Recent Orders</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#ID</th><th>Service</th><th>Qty</th><th>Charge</th><th>Status</th></tr></thead>
+      <tbody>${recentRows}</tbody>
+    </table>
+  </div>
+</div>`, user, "dashboard");
+}
+
+function pageNewOrder(user, msg="", precat="") {
+  const cats = [...new Set(SERVICES.map(s=>s.cat))];
+  const svcOptions = SERVICES.map(s=>`
+    <option value="${s.id}" data-rate="${s.rate}" data-min="${s.min}" data-max="${s.max}">${s.name} — ₱${(s.rate/10).toFixed(1)}/1K</option>`).join('');
+
+  const svcCards = SERVICES.map(s=>`
+    <div class="svc-card" data-cat="${s.cat}" onclick="selectService(${s.id},'${s.name.replace(/'/g,"\\'")}',${s.rate},${s.min},${s.max})">
+      <div class="svc-name">${s.name}</div>
+      <div class="svc-meta">
+        <span>Min: ${s.min.toLocaleString()}</span>
+        <span>Max: ${s.max.toLocaleString()}</span>
+        <span class="svc-price">₱${(s.rate/10).toFixed(1)}/1K</span>
+      </div>
+    </div>`).join('');
+
+  const catBtns = `<button class="cat-tab active" onclick="filterCat('all')">All</button>` +
+    cats.map(c=>`<button class="cat-tab" onclick="filterCat('${c}')">${c}</button>`).join('');
+
+  return shell("New Order", `
+<div class="page-title">➕ New Order</div>
+<div class="page-sub">Place a new boosting order</div>
+${msg ? `<div class="notice ${msg.includes('✅')?'notice-success':'notice-error'}">${msg}</div>` : ''}
+
+<div class="notice notice-warn">⚠️ MAKE SURE YOUR PROFILE/PAGE IS <strong>PUBLIC</strong> BEFORE ORDERING!</div>
+
+<div class="grid2" style="gap:24px;align-items:start">
+  <div>
+    <div class="card order-form">
+      <div class="card-title">📝 Order Details</div>
+      <form method="POST" action="/order">
+        <div class="form-group">
+          <label>Service</label>
+          <select id="svc-sel" name="service_id" required>
+            <option value="">-- Select a service --</option>
+            ${svcOptions}
+          </select>
+          <div id="svc-name-display" style="margin-top:6px;font-size:12px;color:var(--accent)"></div>
+          <input type="hidden" id="rate-hidden" value="0">
+        </div>
+        <div class="form-group">
+          <label>Link / URL / Username</label>
+          <input name="link" id="link" placeholder="https://facebook.com/yourpage" required>
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input type="number" name="qty" id="qty" placeholder="Enter quantity" min="1" oninput="calcCharge()" required>
+        </div>
+        <div class="form-group">
+          <label>Charge</label>
+          <div id="charge-display" style="padding:12px 14px;background:var(--bg3);border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-weight:700;font-size:16px">₱ 0.00</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px">
+          <span style="color:var(--muted)">Your Balance:</span>
+          <span style="color:var(--green);font-weight:700">₱ ${(user.balance/100).toFixed(2)}</span>
+        </div>
+        <button type="submit" class="btn btn-green btn-block">🚀 Submit Order</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card" style="max-height:70vh;overflow-y:auto">
+    <div class="card-title">⚡ Browse Services</div>
+    <div class="cat-tabs">${catBtns}</div>
+    <div class="svc-grid">${svcCards}</div>
+  </div>
+</div>`, user, "order");
+}
+
+function pageOrders(user) {
+  const orders = MEM.orders.filter(o=>o.user===user.username).reverse();
+  const rows = orders.map(o=>`
+  <tr>
+    <td style="color:var(--muted)">#${o.id}</td>
+    <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${o.service}</td>
+    <td><a href="${o.link}" target="_blank" style="color:var(--accent);font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;display:block">${o.link}</a></td>
+    <td>${o.qty.toLocaleString()}</td>
+    <td>${o.start_count}</td>
+    <td>${o.remains}</td>
+    <td style="color:var(--accent)">₱${(o.charge/100).toFixed(2)}</td>
+    <td><span class="badge badge-${o.status.toLowerCase().replace(/ /g,'-')}">${o.status}</span></td>
+    <td style="color:var(--muted);font-size:12px">${o.date}</td>
+  </tr>`).join('') || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:32px">No orders yet. <a href="/order" style="color:var(--accent)">Place your first order</a></td></tr>`;
+
+  const summary = {
+    total: orders.length,
+    pending: orders.filter(o=>o.status==="Pending").length,
+    processing: orders.filter(o=>o.status==="Processing").length,
+    inprogress: orders.filter(o=>o.status==="In progress").length,
+    completed: orders.filter(o=>o.status==="Completed").length,
+    cancelled: orders.filter(o=>o.status==="Cancelled").length,
+  };
+
+  return shell("My Orders", `
+<div class="page-title">📋 My Orders</div>
+<div class="page-sub">Track all your orders here</div>
+
+<div class="card" style="margin-bottom:20px">
+  <div class="card-title">📊 Order Summary</div>
+  <div class="stat-grid">
+    <div class="stat"><div class="stat-val">${summary.total}</div><div class="stat-label">Total</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--yellow)">${summary.pending}</div><div class="stat-label">Pending</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--accent)">${summary.processing}</div><div class="stat-label">Processing</div></div>
+    <div class="stat"><div class="stat-val" style="color:#a78bfa">${summary.inprogress}</div><div class="stat-label">In Progress</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--green)">${summary.completed}</div><div class="stat-label">Completed</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--red)">${summary.cancelled}</div><div class="stat-label">Cancelled</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#ID</th><th>Service</th><th>Link</th><th>Qty</th><th>Start</th><th>Remains</th><th>Charge</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>
+</div>`, user, "orders");
+}
+
+function pageServices(user) {
+  const cats = [...new Set(SERVICES.map(s=>s.cat))];
+  const catBtns = `<button class="cat-tab active" onclick="filterCat('all')">All</button>` +
+    cats.map(c=>`<button class="cat-tab" onclick="filterCat('${c}')">${c}</button>`).join('');
+
+  const rows = SERVICES.map(s=>`
+  <tr data-cat="${s.cat}">
+    <td style="color:var(--muted)">${s.id}</td>
+    <td>${s.name}</td>
+    <td style="color:var(--accent);font-weight:700">₱${(s.rate/10).toFixed(1)}/1K</td>
+    <td>${s.min.toLocaleString()}</td>
+    <td>${s.max.toLocaleString()}</td>
+    <td><a href="/order" class="btn btn-sm btn-green">Order</a></td>
+  </tr>`).join('');
+
+  return shell("Services", `
+<div class="page-title">⚡ Services</div>
+<div class="page-sub">All available boosting services</div>
+
+<div class="card">
+  <div class="cat-tabs" id="cat-tabs">${catBtns}</div>
+  <div class="table-wrap">
+    <table id="svc-table">
+      <thead><tr><th>ID</th><th>Service</th><th>Rate</th><th>Min</th><th>Max</th><th>Action</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>
+</div>
+<script>
+function filterCat(cat){
+  document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('#svc-table tbody tr').forEach(r=>{
+    r.style.display=(cat==='all'||r.dataset.cat===cat)?'':'none';
+  });
+}
+</script>`, user, "services");
+}
+
+function pageAddFunds(user, msg="") {
+  const history = MEM.funds.filter(f=>f.user===user.username).reverse().slice(0,10);
+  const rows = history.map(f=>`
+  <tr>
+    <td style="color:var(--muted)">#${f.id}</td>
+    <td>${f.date}</td>
+    <td>${f.method}</td>
+    <td>${f.ref}</td>
+    <td style="color:var(--green);font-weight:700">₱${(f.amount/100).toFixed(2)}</td>
+    <td><span class="badge badge-${f.status.toLowerCase()}">${f.status}</span></td>
+  </tr>`).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No deposit history yet</td></tr>`;
+
+  return shell("Add Funds", `
+<div class="page-title">💳 Add Funds</div>
+<div class="page-sub">Top up your account balance</div>
+${msg ? `<div class="notice ${msg.includes('✅')?'notice-success':'notice-error'}">${msg}</div>` : ''}
+
+<div class="grid2" style="gap:24px;align-items:start">
+  <div class="card">
+    <div class="card-title">📤 Deposit Request</div>
+    <form method="POST" action="/addfunds">
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select name="method">
+          <option value="GCash">GCash (Manual — No Fee)</option>
+          <option value="Maya">Maya (Manual)</option>
+          <option value="Binance">Binance (Crypto)</option>
+          <option value="BDO">BDO Bank Transfer</option>
+          <option value="BPI">BPI Bank Transfer</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Amount (PHP) — Minimum ₱50</label>
+        <input type="number" name="amount" placeholder="e.g. 100" min="50" required>
+      </div>
+      <div class="form-group">
+        <label>Reference Number / Transaction ID</label>
+        <input name="ref" placeholder="Paste reference number here" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Submit Deposit Request</button>
+    </form>
+
+    <div class="notice notice-info" style="margin-top:20px">
+      <strong>📱 GCash Number:</strong> 09XX-XXX-XXXX<br>
+      <strong>👤 Account Name:</strong> ${SITE_NAME}<br><br>
+      After sending, copy your reference number and submit above. Processing time: 1–10 minutes.
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">📊 Balance Info</div>
+      <div class="stat"><div class="stat-val">₱${(user.balance/100).toFixed(2)}</div><div class="stat-label">Current Balance</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🎫 Need Help?</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Having issues with your deposit?</p>
+      <a href="/tickets" class="btn btn-block" style="background:var(--bg3);border:1px solid var(--border)">📨 Submit a Ticket</a>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:24px">
+  <div class="card-title">📋 Deposit History</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#ID</th><th>Date</th><th>Method</th><th>Reference</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>
+</div>`, user, "addfunds");
+}
+
+function pageTickets(user, msg="") {
+  const tickets = MEM.tickets.filter(t=>t.user===user.username).reverse();
+  const rows = tickets.map(t=>`
+  <tr>
+    <td style="color:var(--muted)">#${t.id}</td>
+    <td>${t.subject}</td>
+    <td>${t.category}</td>
+    <td style="color:var(--muted);font-size:12px">${t.date}</td>
+    <td><span class="badge badge-${t.status==='Open'?'processing':'completed'}">${t.status}</span></td>
+  </tr>`).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">No tickets yet</td></tr>`;
+
+  return shell("Tickets", `
+<div class="page-title">🎫 Support Tickets</div>
+<div class="page-sub">Get help from our team</div>
+${msg ? `<div class="notice ${msg.includes('✅')?'notice-success':'notice-error'}">${msg}</div>` : ''}
+
+<div class="grid2" style="gap:24px;align-items:start">
+  <div class="card">
+    <div class="card-title">➕ New Ticket</div>
+    <form method="POST" action="/tickets">
+      <div class="form-group">
+        <label>Category</label>
+        <select name="category">
+          <option>Order Issue</option>
+          <option>Deposit Problem</option>
+          <option>Refund Request</option>
+          <option>General Inquiry</option>
+          <option>Technical Issue</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <input name="subject" placeholder="Brief subject of your concern" required>
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea name="message" placeholder="Describe your issue in detail..." required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Submit Ticket</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 My Tickets</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#ID</th><th>Subject</th><th>Category</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  </div>
+</div>`, user, "tickets");
+}
+
+function pageLinkFixer(user, result="") {
+  return shell("Link Fixer", `
+<div class="page-title">🔗 Link Fixer</div>
+<div class="page-sub">Fix and extract correct URLs for ordering</div>
+
+<div class="grid2" style="gap:24px;align-items:start">
+  <div class="card">
+    <div class="card-title">🔧 Fix Your Link</div>
+    <form method="POST" action="/linkfixer">
+      <div class="form-group">
+        <label>Platform</label>
+        <select name="platform">
+          <option>Facebook</option>
+          <option>Instagram</option>
+          <option>TikTok</option>
+          <option>YouTube</option>
+          <option>Twitter/X</option>
+          <option>Telegram</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Paste Your Link Here</label>
+        <textarea name="link" placeholder="Paste the URL or username you want to fix..." style="min-height:80px"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">🔧 Fix Link</button>
+    </form>
+    ${result ? `<div class="notice notice-success" style="margin-top:16px"><strong>Fixed Link:</strong><br><code style="word-break:break-all;font-size:13px">${result}</code></div>` : ''}
+  </div>
+
+  <div class="card">
+    <div class="card-title">📖 Instructions</div>
+    <div style="font-size:13.5px;color:var(--muted);line-height:1.9">
+      <p>1. Select the platform of your link.</p>
+      <p>2. Paste the link or username.</p>
+      <p>3. Click Fix Link to get the clean URL.</p>
+      <p>4. Use the fixed URL when placing orders.</p>
+      <br>
+      <div class="notice notice-warn">⚠️ Always make sure your profile/page is set to <strong>PUBLIC</strong> before ordering!</div>
+    </div>
+  </div>
+</div>`, user, "linkfixer");
+}
+
+function pageBulkOrder(user, msg="") {
+  return shell("Bulk Order", `
+<div class="page-title">📦 Bulk Order</div>
+<div class="page-sub">Place multiple orders at once</div>
+${msg ? `<div class="notice ${msg.includes('✅')?'notice-success':'notice-error'}">${msg}</div>` : ''}
+
+<div class="card">
+  <div class="card-title">📦 Bulk Order Form</div>
+  <div class="notice notice-warn">⚠️ Format per line: <code>service_id|link|quantity</code><br>Example: <code>1|https://fb.com/page|500</code></div>
+  <form method="POST" action="/bulk">
+    <div class="form-group">
+      <label>Orders (one per line)</label>
+      <textarea name="bulk" style="min-height:200px;font-family:monospace;font-size:13px" placeholder="1|https://fb.com/page|500
+15|https://instagram.com/user|1000
+23|https://tiktok.com/@user|2000"></textarea>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <span style="font-size:13px;color:var(--muted)">Balance: <strong style="color:var(--green)">₱${(user.balance/100).toFixed(2)}</strong></span>
+    </div>
+    <button type="submit" class="btn btn-green btn-block">🚀 Submit Bulk Orders</button>
+  </form>
+</div>`, user, "bulk");
+}
+
+// ── ADMIN PANEL ─────────────────────────────────────────────────
+function pageAdmin(user, msg="", tab="users") {
+  if (user.level !== 0) return redirect("/dashboard");
+
+  const allUsers  = Object.entries(MEM.users).map(([u,d])=>({...d,username:u}));
+  const allOrders = [...MEM.orders].reverse();
+  const allFunds  = [...MEM.funds].reverse();
+  const allTickets= [...MEM.tickets].reverse();
+
+  const userRows = allUsers.map(u=>`
+  <tr>
+    <td>${u.username}</td>
+    <td style="color:var(--green)">₱${(u.balance/100).toFixed(2)}</td>
+    <td><span class="badge badge-${u.level===0?'processing':'completed'}">${u.level===0?'Admin':'User'}</span></td>
+    <td>
+      <form method="POST" action="/admin/addbal" style="display:inline-flex;gap:6px;align-items:center">
+        <input type="hidden" name="username" value="${u.username}">
+        <input type="number" name="amount" placeholder="₱ amount" style="width:100px;padding:6px 10px;font-size:12px">
+        <button type="submit" class="btn btn-sm btn-green">Add</button>
+      </form>
+      <form method="POST" action="/admin/deductbal" style="display:inline-flex;gap:6px;align-items:center;margin-left:4px">
+        <input type="hidden" name="username" value="${u.username}">
+        <input type="number" name="amount" placeholder="₱ amount" style="width:100px;padding:6px 10px;font-size:12px">
+        <button type="submit" class="btn btn-sm btn-red">Deduct</button>
+      </form>
+    </td>
+  </tr>`).join('');
+
+  const orderRows = allOrders.slice(0,30).map(o=>`
+  <tr>
+    <td style="color:var(--muted)">#${o.id}</td>
+    <td style="color:var(--accent)">${o.user}</td>
+    <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis">${o.service}</td>
+    <td>${o.qty.toLocaleString()}</td>
+    <td style="color:var(--green)">₱${(o.charge/100).toFixed(2)}</td>
+    <td>
+      <form method="POST" action="/admin/orderstatus" style="display:flex;gap:4px;align-items:center">
+        <input type="hidden" name="oid" value="${o.id}">
+        <select name="status" style="padding:5px 8px;font-size:11px;width:120px">
+          <option ${o.status==='Pending'?'selected':''}>Pending</option>
+          <option ${o.status==='Processing'?'selected':''}>Processing</option>
+          <option ${o.status==='In progress'?'selected':''}>In progress</option>
+          <option ${o.status==='Completed'?'selected':''}>Completed</option>
+          <option ${o.status==='Cancelled'?'selected':''}>Cancelled</option>
+          <option ${o.status==='Partial'?'selected':''}>Partial</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-primary">Set</button>
+      </form>
+    </td>
+  </tr>`).join('');
+
+  const fundRows = allFunds.slice(0,30).map(f=>`
+  <tr>
+    <td style="color:var(--muted)">#${f.id}</td>
+    <td style="color:var(--accent)">${f.user}</td>
+    <td>${f.method}</td>
+    <td>${f.ref}</td>
+    <td style="color:var(--green)">₱${(f.amount/100).toFixed(2)}</td>
+    <td>
+      <form method="POST" action="/admin/fundstatus" style="display:flex;gap:4px">
+        <input type="hidden" name="fid" value="${f.id}">
+        <select name="status" style="padding:5px 8px;font-size:11px;width:110px">
+          <option ${f.status==='Pending'?'selected':''}>Pending</option>
+          <option ${f.status==='Approved'?'selected':''}>Approved</option>
+          <option ${f.status==='Rejected'?'selected':''}>Rejected</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-green">Set</button>
+      </form>
+    </td>
+  </tr>`).join('');
+
+  const ticketRows = allTickets.map(t=>`
+  <tr>
+    <td>#${t.id}</td>
+    <td style="color:var(--accent)">${t.user}</td>
+    <td>${t.subject}</td>
+    <td>${t.category}</td>
+    <td><span class="badge badge-${t.status==='Open'?'processing':'completed'}">${t.status}</span></td>
+    <td>
+      <form method="POST" action="/admin/ticketstatus" style="display:flex;gap:4px">
+        <input type="hidden" name="tid" value="${t.id}">
+        <select name="status" style="padding:5px 8px;font-size:11px;width:100px">
+          <option ${t.status==='Open'?'selected':''}>Open</option>
+          <option ${t.status==='Closed'?'selected':''}>Closed</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-primary">Set</button>
+      </form>
+    </td>
+  </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">No tickets</td></tr>';
+
+  return shell("Admin Panel", `
+<div class="page-title">⚙️ Admin Panel</div>
+<div class="page-sub">Manage users, orders, deposits and tickets</div>
+${msg ? `<div class="notice ${msg.includes('✅')?'notice-success':'notice-error'}">${msg}</div>` : ''}
+
+<div class="stat-grid" style="margin-bottom:24px">
+  <div class="stat"><div class="stat-val">${allUsers.length}</div><div class="stat-label">Users</div></div>
+  <div class="stat"><div class="stat-val">${allOrders.length}</div><div class="stat-label">Orders</div></div>
+  <div class="stat"><div class="stat-val">${allFunds.length}</div><div class="stat-label">Deposits</div></div>
+  <div class="stat"><div class="stat-val">${allTickets.length}</div><div class="stat-label">Tickets</div></div>
+</div>
+
+<div class="cat-tabs" id="admin-tabs">
+  <button class="cat-tab ${tab==='users'?'active':''}"    onclick="showTab('users')">👥 Users</button>
+  <button class="cat-tab ${tab==='orders'?'active':''}"   onclick="showTab('orders')">📋 Orders</button>
+  <button class="cat-tab ${tab==='deposits'?'active':''}" onclick="showTab('deposits')">💳 Deposits</button>
+  <button class="cat-tab ${tab==='tickets'?'active':''}"  onclick="showTab('tickets')">🎫 Tickets</button>
+</div>
+
+<div id="tab-users"     class="card" style="display:${tab==='users'?'block':'none'}">
+  <div class="card-title">👥 All Users</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Username</th><th>Balance</th><th>Role</th><th>Actions</th></tr></thead>
+    <tbody>${userRows}</tbody>
+  </table></div>
+</div>
+
+<div id="tab-orders"    class="card" style="display:${tab==='orders'?'block':'none'}">
+  <div class="card-title">📋 All Orders (last 30)</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#ID</th><th>User</th><th>Service</th><th>Qty</th><th>Charge</th><th>Status</th></tr></thead>
+    <tbody>${orderRows || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">No orders</td></tr>'}</tbody>
+  </table></div>
+</div>
+
+<div id="tab-deposits"  class="card" style="display:${tab==='deposits'?'block':'none'}">
+  <div class="card-title">💳 All Deposits (last 30)</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#ID</th><th>User</th><th>Method</th><th>Reference</th><th>Amount</th><th>Status</th></tr></thead>
+    <tbody>${fundRows || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">No deposits</td></tr>'}</tbody>
+  </table></div>
+</div>
+
+<div id="tab-tickets"   class="card" style="display:${tab==='tickets'?'block':'none'}">
+  <div class="card-title">🎫 All Tickets</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#ID</th><th>User</th><th>Subject</th><th>Category</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>${ticketRows}</tbody>
+  </table></div>
+</div>
+
+<script>
+function showTab(t){
+  ['users','orders','deposits','tickets'].forEach(x=>{
+    document.getElementById('tab-'+x).style.display = x===t?'block':'none';
+  });
+  document.querySelectorAll('#admin-tabs .cat-tab').forEach((b,i)=>{
+    b.classList.toggle('active', ['users','orders','deposits','tickets'][i]===t);
+  });
+}
+</script>`, user, "admin");
+}
+
+// ── ROUTER ─────────────────────────────────────────────────────
+export default {
+  async fetch(request) {
+    const url  = new URL(request.url);
+    const path = url.pathname;
+    const method = request.method;
+    const sess = getSession(request);
+    const user = getUserFromSess(sess);
+
+    // ── AUTH ROUTES ──
+    if (path === "/" || path === "/login") {
+      if (method === "GET") {
+        if (user) return redirect("/dashboard");
+        return new Response(pageLogin(), { headers: { "Content-Type": "text/html" } });
+      }
+      if (method === "POST") {
+        const fd = await request.formData();
+        const u  = fd.get("username")?.trim();
+        const p  = fd.get("password");
+        const rec = MEM.users[u];
+        if (!rec || rec.pass !== p) {
+          return new Response(pageLogin("❌ Invalid username or password."), { headers: { "Content-Type": "text/html" } });
+        }
+        return redirect("/dashboard", { "Set-Cookie": setCookie(u, u) + "; Path=/" });
+        // Simple: session key = username (use KV + token in production)
+      }
+    }
+
+    if (path === "/register") {
+      if (method === "GET") {
+        if (user) return redirect("/dashboard");
+        return new Response(pageRegister(), { headers: { "Content-Type": "text/html" } });
+      }
+      if (method === "POST") {
+        const fd = await request.formData();
+        const u  = fd.get("username")?.trim().toLowerCase();
+        const e  = fd.get("email")?.trim();
+        const p  = fd.get("password");
+        if (!u || !p || !e) return new Response(pageRegister("❌ All fields required."), { headers: { "Content-Type": "text/html" } });
+        if (u.length < 3)   return new Response(pageRegister("❌ Username too short."),  { headers: { "Content-Type": "text/html" } });
+        if (p.length < 6)   return new Response(pageRegister("❌ Password min 6 chars."),{ headers: { "Content-Type": "text/html" } });
+        if (MEM.users[u])   return new Response(pageRegister("❌ Username already taken."),{ headers: { "Content-Type": "text/html" } });
+        MEM.users[u] = { pass: p, email: e, balance: 0, level: 1, created: Date.now() };
+        return redirect("/login", { "Set-Cookie": setCookie("msg", "registered") });
+      }
+    }
+
+    if (path === "/logout") {
+      return redirect("/login", { "Set-Cookie": setCookie(sess || "x", "", -1) });
+    }
+
+    // ── PROTECTED ROUTES ──
+    if (!user) return redirect("/login");
+
+    if (path === "/dashboard") {
+      return new Response(pageDashboard(user), { headers: { "Content-Type": "text/html" } });
+    }
+
+    if (path === "/order") {
+      if (method === "GET") {
+        const cat = url.searchParams.get("cat") || "";
+        return new Response(pageNewOrder(user, "", cat), { headers: { "Content-Type": "text/html" } });
+      }
+      if (method === "POST") {
+        const fd   = await request.formData();
+        const sid  = parseInt(fd.get("service_id"));
+        const link = fd.get("link")?.trim();
+        const qty  = parseInt(fd.get("qty"));
+        const svc  = SERVICES.find(s=>s.id===sid);
+        if (!svc || !link || !qty) return new Response(pageNewOrder(user,"❌ Please fill all fields."), {headers:{"Content-Type":"text/html"}});
+        if (qty < svc.min || qty > svc.max) return new Response(pageNewOrder(user,`❌ Qty must be between ${svc.min} and ${svc.max}.`), {headers:{"Content-Type":"text/html"}});
+        const charge = Math.round(qty * svc.rate / 10); // in cents
+        const bal = MEM.users[user.username].balance;
+        if (bal < charge) return new Response(pageNewOrder(user,`❌ Insufficient balance. Need ₱${(charge/100).toFixed(2)}, you have ₱${(bal/100).toFixed(2)}.`), {headers:{"Content-Type":"text/html"}});
+        MEM.users[user.username].balance -= charge;
+        const oid = ++MEM.oid;
+        const now = new Date().toLocaleString("en-PH",{timeZone:"Asia/Manila"});
+        MEM.orders.push({ id:oid, user:user.username, service:svc.name, link, qty, charge, status:"Pending", start_count:0, remains:qty, date:now });
+        return new Response(pageNewOrder({...user,balance:MEM.users[user.username].balance}, `✅ Order #${oid} placed! ₱${(charge/100).toFixed(2)} deducted.`), {headers:{"Content-Type":"text/html"}});
+      }
+    }
+
+    if (path === "/orders") {
+      return new Response(pageOrders(user), { headers: { "Content-Type": "text/html" } });
+    }
+
+    if (path === "/services") {
+      return new Response(pageServices(user), { headers: { "Content-Type": "text/html" } });
+    }
+
+    if (path === "/addfunds") {
+      if (method === "GET") return new Response(pageAddFunds(user), { headers: { "Content-Type": "text/html" } });
+      if (method === "POST") {
+        const fd     = await request.formData();
+        const method2= fd.get("method");
+        const amt    = parseInt(fd.get("amount"));
+        const ref    = fd.get("ref")?.trim();
+        if (!amt || amt < 50 || !ref) return new Response(pageAddFunds(user,"❌ Fill all fields. Min ₱50."), {headers:{"Content-Type":"text/html"}});
+        const fid = ++MEM.fid;
+        const now = new Date().toLocaleString("en-PH",{timeZone:"Asia/Manila"});
+        MEM.funds.push({ id:fid, user:user.username, method:method2, ref, amount:amt*100, status:"Pending", date:now });
+        return new Response(pageAddFunds({...user}, `✅ Deposit request #${fid} submitted! Wait 1–10 minutes for approval.`), {headers:{"Content-Type":"text/html"}});
+      }
+    }
+
+    if (path === "/tickets") {
+      if (method === "GET") return new Response(pageTickets(user), { headers: { "Content-Type": "text/html" } });
+      if (method === "POST") {
+        const fd  = await request.formData();
+        const sub = fd.get("subject")?.trim();
+        const msg = fd.get("message")?.trim();
+        const cat = fd.get("category");
+        if (!sub || !msg) return new Response(pageTickets(user,"❌ Fill all fields."), {headers:{"Content-Type":"text/html"}});
+        const tid = ++MEM.tid;
+        const now = new Date().toLocaleString("en-PH",{timeZone:"Asia/Manila"});
+        MEM.tickets.push({ id:tid, user:user.username, subject:sub, message:msg, category:cat, status:"Open", date:now });
+        return new Response(pageTickets(user,`✅ Ticket #${tid} submitted! We'll respond soon.`), {headers:{"Content-Type":"text/html"}});
+      }
+    }
+
+    if (path === "/linkfixer") {
+      if (method === "GET") return new Response(pageLinkFixer(user), { headers: { "Content-Type": "text/html" } });
+      if (method === "POST") {
+        const fd   = await request.formData();
+        const link = fd.get("link")?.trim();
+        const plat = fd.get("platform");
+        let fixed  = link || "";
+        // Basic cleanup
+        fixed = fixed.replace(/\?.*$/, "").replace(/\/$/, "");
+        if (!fixed.startsWith("http")) fixed = "https://" + fixed;
+        return new Response(pageLinkFixer(user, fixed), { headers: { "Content-Type": "text/html" } });
+      }
+    }
+
+    if (path === "/bulk") {
+      if (method === "GET") return new Response(pageBulkOrder(user), { headers: { "Content-Type": "text/html" } });
+      if (method === "POST") {
+        const fd   = await request.formData();
+        const bulk = fd.get("bulk")?.trim();
+        const lines = bulk?.split("\n").filter(l=>l.trim()) || [];
+        let placed  = 0, errors = 0;
+        for (const line of lines) {
+          const parts = line.split("|");
+          if (parts.length < 3) { errors++; continue; }
+          const sid  = parseInt(parts[0]);
+          const link = parts[1]?.trim();
+          const qty  = parseInt(parts[2]);
+          const svc  = SERVICES.find(s=>s.id===sid);
+          if (!svc || !link || !qty || qty<svc.min || qty>svc.max) { errors++; continue; }
+          const charge = Math.round(qty * svc.rate / 10);
+          if (MEM.users[user.username].balance < charge) { errors++; continue; }
+          MEM.users[user.username].balance -= charge;
+          const now = new Date().toLocaleString("en-PH",{timeZone:"Asia/Manila"});
+          MEM.orders.push({ id:++MEM.oid, user:user.username, service:svc.name, link, qty, charge, status:"Pending", start_count:0, remains:qty, date:now });
+          placed++;
+        }
+        return new Response(pageBulkOrder({...user,balance:MEM.users[user.username].balance}, `✅ ${placed} orders placed. ${errors} errors.`), {headers:{"Content-Type":"text/html"}});
+      }
+    }
+
+    // ── ADMIN ROUTES ──
+    if (path === "/admin") {
+      if (user.level !== 0) return redirect("/dashboard");
+      return new Response(pageAdmin(user), { headers: { "Content-Type": "text/html" } });
+    }
+
+    if (path === "/admin/addbal" && method === "POST") {
+      if (user.level !== 0) return redirect("/dashboard");
+      const fd  = await request.formData();
+      const u   = fd.get("username");
+      const amt = parseFloat(fd.get("amount"));
+      if (MEM.users[u] && amt > 0) {
+        MEM.users[u].balance += Math.round(amt * 100);
+        return new Response(pageAdmin({...user}, `✅ Added ₱${amt.toFixed(2)} to ${u}.`, "users"), {headers:{"Content-Type":"text/html"}});
+      }
+      return new Response(pageAdmin(user, "❌ Invalid.", "users"), {headers:{"Content-Type":"text/html"}});
+    }
+
+    if (path === "/admin/deductbal" && method === "POST") {
+      if (user.level !== 0) return redirect("/dashboard");
+      const fd  = await request.formData();
+      const u   = fd.get("username");
+      const amt = parseFloat(fd.get("amount"));
+      if (MEM.users[u] && amt > 0) {
+        MEM.users[u].balance = Math.max(0, MEM.users[u].balance - Math.round(amt * 100));
+        return new Response(pageAdmin({...user}, `✅ Deducted ₱${amt.toFixed(2)} from ${u}.`, "users"), {headers:{"Content-Type":"text/html"}});
+      }
+      return new Response(pageAdmin(user, "❌ Invalid.", "users"), {headers:{"Content-Type":"text/html"}});
+    }
+
+    if (path === "/admin/orderstatus" && method === "POST") {
+      if (user.level !== 0) return redirect("/dashboard");
+      const fd  = await request.formData();
+      const oid = parseInt(fd.get("oid"));
+      const st  = fd.get("status");
+      const ord = MEM.orders.find(o=>o.id===oid);
+      if (ord) {
+        ord.status = st;
+        if (st === "Completed") ord.remains = 0;
+      }
+      return new Response(pageAdmin({...user}, `✅ Order #${oid} set to ${st}.`, "orders"), {headers:{"Content-Type":"text/html"}});
+    }
+
+    if (path === "/admin/fundstatus" && method === "POST") {
+      if (user.level !== 0) return redirect("/dashboard");
+      const fd  = await request.formData();
+      const fid2= parseInt(fd.get("fid"));
+      const st  = fd.get("status");
+      const fund = MEM.funds.find(f=>f.id===fid2);
+      if (fund && fund.status !== "Approved" && st === "Approved") {
+        MEM.users[fund.user].balance += fund.amount;
+        fund.status = "Approved";
+        return new Response(pageAdmin({...user}, `✅ Deposit #${fid2} approved. ₱${(fund.amount/100).toFixed(2)} added to ${fund.user}.`, "deposits"), {headers:{"Content-Type":"text/html"}});
+      } else if (fund) {
+        fund.status = st;
+      }
+      return new Response(pageAdmin({...user}, `✅ Deposit #${fid2} status updated.`, "deposits"), {headers:{"Content-Type":"text/html"}});
+    }
+
+    if (path === "/admin/ticketstatus" && method === "POST") {
+      if (user.level !== 0) return redirect("/dashboard");
+      const fd  = await request.formData();
+      const tid2= parseInt(fd.get("tid"));
+      const st  = fd.get("status");
+      const tkt = MEM.tickets.find(t=>t.id===tid2);
+      if (tkt) tkt.status = st;
+      return new Response(pageAdmin({...user}, `✅ Ticket #${tid2} set to ${st}.`, "tickets"), {headers:{"Content-Type":"text/html"}});
+    }
+
+    // ── 404 ──
+    return new Response(shell("Not Found", `
+<div style="text-align:center;padding:80px 20px">
+  <div style="font-size:64px;margin-bottom:16px">🚀</div>
+  <h2 style="font-family:'Syne',sans-serif;font-size:24px;margin-bottom:8px">Page Not Found</h2>
+  <p style="color:var(--muted);margin-bottom:24px">The page you're looking for doesn't exist.</p>
+  <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
+</div>`, user), { status: 404, headers: { "Content-Type": "text/html" } });
+  }
+};
